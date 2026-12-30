@@ -15,6 +15,7 @@
 #include <boost/function_equal.hpp>
 #include <boost/core/typeinfo.hpp>
 #include <boost/core/ref.hpp>
+#include <boost/core/no_exceptions_support.hpp>
 #include <boost/assert.hpp>
 #include <boost/config.hpp>
 #include <boost/config/workaround.hpp>
@@ -412,7 +413,17 @@ namespace boost {
               static_cast<const functor_wrapper_type*>(in_buffer.members.obj_ptr);
             wrapper_allocator_type wrapper_allocator(static_cast<Allocator const &>(*f));
             wrapper_allocator_pointer_type copy = wrapper_allocator.allocate(1);
-            std::allocator_traits<wrapper_allocator_type>::construct(wrapper_allocator, copy, *f);
+
+            BOOST_TRY
+            {
+              std::allocator_traits<wrapper_allocator_type>::construct(wrapper_allocator, copy, *f);
+            }
+            BOOST_CATCH(...)
+            {
+              wrapper_allocator.deallocate(copy, 1);
+              BOOST_RETHROW;
+            }
+            BOOST_CATCH_END
 
             // Get back to the original pointer type
             functor_wrapper_type* new_f = static_cast<functor_wrapper_type*>(copy);
