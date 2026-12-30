@@ -95,3 +95,5 @@ run contains3_test.cpp ;
 run contains3_test.cpp : : : <rtti>off <toolset>gcc-4.4,<cxxstd>0x:<build>no : contains3_test_no_rtti ;
 
 compile issue_53.cpp ;
+
+run allocator_test2.cpp ;
