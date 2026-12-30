@@ -527,7 +527,17 @@ namespace boost {
 
           wrapper_allocator_type wrapper_allocator(a);
           wrapper_allocator_pointer_type copy = wrapper_allocator.allocate(1);
-          std::allocator_traits<wrapper_allocator_type>::construct(wrapper_allocator, copy, functor_wrapper_type(f,a));
+
+          BOOST_TRY
+          {
+            std::allocator_traits<wrapper_allocator_type>::construct(wrapper_allocator, copy, functor_wrapper_type(f,a));
+          }
+          BOOST_CATCH(...)
+          {
+            wrapper_allocator.deallocate(copy, 1);
+            BOOST_RETHROW;
+          }
+          BOOST_CATCH_END
 
           functor_wrapper_type* new_f = static_cast<functor_wrapper_type*>(copy);
           functor.members.obj_ptr = new_f;
