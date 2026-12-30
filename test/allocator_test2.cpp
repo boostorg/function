@@ -108,5 +108,26 @@ int main()
     BOOST_TEST_EQ( X::instances, 0 );
     BOOST_TEST_EQ( alloc_count, dealloc_count );
 
+    {
+        X f;
+        boost::function<void()> fn( std::move( f ), counting_allocator<char>() );
+
+        X::armed = true;
+
+        try
+        {
+            boost::function<void()> fn2( fn );
+            (void)fn2;
+        }
+        catch( std::exception const& )
+        {
+        }
+
+        X::armed = false;
+    }
+
+    BOOST_TEST_EQ( X::instances, 0 );
+    BOOST_TEST_EQ( alloc_count, dealloc_count );
+
     return boost::report_errors();
 }
