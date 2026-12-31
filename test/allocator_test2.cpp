@@ -4,8 +4,13 @@
 
 // https://github.com/boostorg/function/issues/58
 
+#ifdef _MSC_VER
+# pragma warning(disable: 4351) // new behavior: elements of array 'X::pad' will be default initialized
+#endif
+
 #include <boost/function.hpp>
 #include <boost/core/lightweight_test.hpp>
+#include <boost/config.hpp>
 #include <memory>
 #include <stdexcept>
 #include <utility>
@@ -65,7 +70,7 @@ struct X
         ++instances;
     }
 
-    X( X&& ) noexcept
+    X( X&& ) BOOST_NOEXCEPT
     {
         ++instances;
     }
